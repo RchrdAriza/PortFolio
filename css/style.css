@@ -457,7 +457,7 @@ main {
   color: var(--portfolio-text);
 }
 
-/* Íconos de carpeta y archivo */
+/* Íconos de carpeta y archivo (Material Icon Theme, MIT) */
 .folder-icon,
 .file-icon {
   width: 16px;
@@ -465,36 +465,10 @@ main {
   flex-shrink: 0;
 }
 
-.folder-icon.bio-color {
-  color: #e99287;
-}
-
-.folder-icon.interests-color {
-  color: var(--portfolio-accent);
-}
-
-.folder-icon.education-color {
-  color: #3a9dff;
-}
-
-.folder-icon.music-color {
-  color: #c678dd;
-}
-
-.folder-icon.sena-color {
-  color: #3ddc84;
-}
-
-.file-icon {
-  color: var(--portfolio-muted);
-}
-
-.md-icon {
-  color: #3a9dff;
-}
-
-.final-item:hover .file-icon {
-  color: var(--portfolio-text);
+/* Carpeta abierta/cerrada según el estado de la flecha */
+.icon.collapsed ~ .folder-opened,
+.icon:not(.collapsed) ~ .folder-closed {
+  display: none;
 }
 
 /* Items de contacto */
