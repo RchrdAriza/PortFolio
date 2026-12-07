@@ -328,7 +328,12 @@ function initProjectStars() {
     const span = block.querySelector("span");
     if (!repo || !span) return;
 
-    const cacheKey = `repo-stars-${repo}`;
+    const render = (stars, forks) => {
+      span.textContent = formatStars(stars);
+      renderForks(block, forks);
+    };
+
+    const cacheKey = `repo-stats-${repo}`;
     const cached = (() => {
       try {
         return JSON.parse(localStorage.getItem(cacheKey));
@@ -338,7 +343,7 @@ function initProjectStars() {
     })();
 
     if (cached && Date.now() - cached.fetchedAt < 60 * 60 * 1000) {
-      span.textContent = formatStars(cached.count);
+      render(cached.stars, cached.forks);
       return;
     }
 
@@ -348,17 +353,40 @@ function initProjectStars() {
         return res.json();
       })
       .then((data) => {
-        const count = data.stargazers_count || 0;
-        span.textContent = formatStars(count);
+        const stars = data.stargazers_count || 0;
+        const forks = data.forks_count || 0;
+        render(stars, forks);
         try {
           localStorage.setItem(
             cacheKey,
-            JSON.stringify({ count, fetchedAt: Date.now() })
+            JSON.stringify({ stars, forks, fetchedAt: Date.now() })
           );
         } catch {}
       })
       .catch(() => {});
   });
+}
+
+// Muestra un badge con el número de forks junto al de estrellas, solo si hay forks
+function renderForks(starBlock, forks) {
+  let badge = starBlock.nextElementSibling;
+  if (!badge || !badge.classList.contains("project-forks")) badge = null;
+
+  if (!forks) {
+    if (badge) badge.remove();
+    return;
+  }
+
+  if (!badge) {
+    badge = document.createElement("div");
+    badge.className = "project-forks";
+    badge.innerHTML =
+      '<svg fill="currentColor" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">' +
+      '<path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/>' +
+      "</svg><span></span>";
+    starBlock.after(badge);
+  }
+  badge.querySelector("span").textContent = `${forks} ${forks === 1 ? "fork" : "forks"}`;
 }
 
 function formatStars(count) {
