@@ -328,6 +328,14 @@ function initProjectStars() {
     const span = block.querySelector("span");
     if (!repo || !span) return;
 
+    // Contenedor en fila para que el badge de forks quede al lado del de estrellas
+    if (!block.parentElement.classList.contains("project-stats")) {
+      const row = document.createElement("div");
+      row.className = "project-stats";
+      block.before(row);
+      row.appendChild(block);
+    }
+
     const render = (stars, forks) => {
       span.textContent = formatStars(stars);
       renderForks(block, forks);
@@ -391,6 +399,55 @@ function renderForks(starBlock, forks) {
 
 function formatStars(count) {
   return `${count} ${count === 1 ? "star" : "stars"}`;
+}
+
+// Notificación emergente estilo VS Code en la página de proyectos
+function initProjectsNotice() {
+  if (!document.getElementById("projects-grid-panel")) return;
+
+  const storageKey = "projects-notice-dismissed";
+  try {
+    if (sessionStorage.getItem(storageKey)) return;
+  } catch {}
+
+  const toast = document.createElement("div");
+  toast.className = "vscode-toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  toast.innerHTML = `
+    <div class="vscode-toast-body">
+      <svg class="vscode-toast-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.2a5.8 5.8 0 1 1 0 11.6A5.8 5.8 0 0 1 8 2.2ZM7.4 7h1.2v4.5H7.4V7Zm0-2.3h1.2v1.2H7.4V4.7Z"/>
+      </svg>
+      <p class="vscode-toast-message">
+        These are my <strong>public, open-source</strong> projects. Most of my
+        work is built for clients and companies under non-disclosure
+        agreements, so it can't be shown here.
+      </p>
+      <button class="vscode-toast-close" type="button" aria-label="Close notification">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path d="M8 8.707l3.646 3.647.708-.707L8.707 8l3.647-3.646-.707-.708L8 7.293 4.354 3.646l-.707.708L7.293 8l-3.646 3.646.707.708L8 8.707z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="vscode-toast-footer">
+      <span class="vscode-toast-source">Source: richard-ariza</span>
+      <button class="vscode-toast-action" type="button">Got it</button>
+    </div>`;
+
+  const dismiss = () => {
+    try {
+      sessionStorage.setItem(storageKey, "1");
+    } catch {}
+    toast.classList.remove("visible");
+    setTimeout(() => toast.remove(), 250);
+  };
+
+  toast.querySelector(".vscode-toast-close").addEventListener("click", dismiss);
+  toast.querySelector(".vscode-toast-action").addEventListener("click", dismiss);
+
+  document.body.appendChild(toast);
+  setTimeout(() => toast.classList.add("visible"), 800);
 }
 
 // Estado de carga por repo para evitar peticiones duplicadas
@@ -989,6 +1046,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initMobileProjectsSidebar();
   initProjectCards();
   initProjectStars();
+  initProjectsNotice();
   initProjectLinks();
   initMarkdownTabs();
   initBackToProjects();

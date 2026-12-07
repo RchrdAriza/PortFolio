@@ -810,8 +810,16 @@ main {
   margin-bottom: 1rem;
 }
 
-.project-forks {
-  margin-left: 0.4rem;
+.project-stats {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.project-stats .project-stars,
+.project-stats .project-forks {
+  flex: 1;
+  margin-bottom: 0;
 }
 
 .project-card .project-description {
@@ -1944,4 +1952,110 @@ footer.solid-background {
   color: var(--portfolio-muted);
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+/* Notificación emergente estilo VS Code */
+.vscode-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+  width: min(420px, calc(100vw - 2rem));
+  background: #252526;
+  color: #cccccc;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  pointer-events: none;
+}
+
+.vscode-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.vscode-toast-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 0.6rem 0.4rem 0.8rem;
+}
+
+.vscode-toast-icon {
+  flex-shrink: 0;
+  color: #3794ff;
+  margin-top: 0.1rem;
+}
+
+.vscode-toast-message {
+  flex: 1;
+  margin: 0;
+}
+
+.vscode-toast-message strong {
+  color: var(--portfolio-accent);
+  font-weight: 500;
+}
+
+.vscode-toast-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  background: none;
+  border: none;
+  color: #cccccc;
+  padding: 0.15rem;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.vscode-toast-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.vscode-toast-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem 0.7rem 2.4rem;
+}
+
+.vscode-toast-source {
+  color: #8b8b8b;
+  font-size: 0.72rem;
+}
+
+.vscode-toast-action {
+  background: #0e639c;
+  color: #ffffff;
+  border: none;
+  border-radius: 2px;
+  padding: 0.3rem 0.9rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.vscode-toast-action:hover {
+  background: #1177bb;
+}
+
+.vscode-toast-close:focus-visible,
+.vscode-toast-action:focus-visible {
+  outline: 1px solid #007fd4;
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vscode-toast {
+    transition: none;
+  }
 }
